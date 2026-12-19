@@ -31,7 +31,7 @@ async function connect(apiKey?: string, ...answers: Answer[]) {
 }
 const text = (result: { content?: unknown }): string => (result.content as { text: string }[])[0]!.text;
 const READ = ['search_products', 'get_product', 'list_launches', 'list_categories', 'get_alternatives', 'compare_products', 'list_mcp_servers', 'list_clis', 'list_apis'];
-const KEYED = ['list_my_products', 'create_draft', 'update_draft', 'set_tags', 'set_faq', 'vote'];
+const KEYED = ['list_my_products', 'create_draft', 'update_draft', 'set_tags', 'set_faq', 'set_intro', 'vote'];
 
 test('without a key it lists the read tools only, all marked read-only', async () => {
   const { client, calls } = await connect();

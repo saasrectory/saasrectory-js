@@ -29,7 +29,7 @@ Only when `SAASRECTORY_API_KEY` is set:
 | `list_my_products` | Your own listings at every stage |
 | `create_draft` | Make a draft listing. It is not public until you finish the launch on the site |
 | `update_draft` | Edit one of your listings |
-| `set_tags`, `set_faq` | Replace a listing's tags, or its questions and answers |
+| `set_tags`, `set_faq`, `set_intro` | Replace a listing's tags, its questions and answers, or its long Markdown introduction |
 | `vote` | Upvote a product, or take the upvote back |
 
 Every tool carries the read-only or write annotation, so a client can ask before a write.

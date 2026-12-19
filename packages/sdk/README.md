@@ -49,6 +49,7 @@ console.log(draft.state, draft.manage_url); // "draft": a person finishes the la
 
 await client.products.update('acme', { description: 'Longer text.', pitch: { problem: 'Chasing late invoices' } });
 await client.products.setTags('acme', ['invoicing', 'accounting']);
+await client.products.setIntro('acme', '## What it does\n\nAcme sends your invoices on the day they are due...');
 await client.products.setFaq('acme', [{ q: 'Is there a free plan?', a: 'Yes, up to five invoices a month, for as long as you like.' }]);
 await client.products.setConnect('acme', { api: { docs: 'https://acme.example/docs', style: 'rest', auth: ['bearer'] } });
 

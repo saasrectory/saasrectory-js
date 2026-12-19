@@ -109,6 +109,8 @@ export class Saasrectory {
     /** Replaces your listing's tags. */
     setTags: (slug: string, tags: string[]): Promise<{ tags: string[] }> => this.#request(`/products/${seg(slug)}/tags`, { method: 'PUT', body: { tags } }),
     /** Replaces your listing's questions and answers. */
+    /** Replaces the long introduction (Markdown, up to 8,000 characters). An empty string removes it. */
+    setIntro: (slug: string, intro: string): Promise<{ intro: string }> => this.#request(`/products/${seg(slug)}/intro`, { method: 'PUT', body: { intro } }),
     setFaq: (slug: string, faq: Faq[]): Promise<{ faq: Faq[] }> => this.#request(`/products/${seg(slug)}/faq`, { method: 'PUT', body: { faq } }),
     /** Replaces your listing's developer add-ons. A part left out or sent empty is removed. */
     setConnect: (slug: string, connect: Connect): Promise<{ connect: Connect }> => this.#request(`/products/${seg(slug)}/connect`, { method: 'PUT', body: connect }),

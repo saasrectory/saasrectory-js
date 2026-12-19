@@ -269,6 +269,17 @@ export const COMMANDS: Record<string, Command> = {
       return { json: r, text: r.tags.length > 0 ? `Tags of ${slug}: ${r.tags.join(', ')}` : `${slug} has no tags now.` };
     },
   },
+  'intro set': {
+    usage: 'intro set <slug>', about: 'Replace your listing\'s long introduction with a Markdown file (headings, lists, bold, italic, links, quotes, code; up to 8,000 characters). An empty file removes it.', opts: ['file'], auth: true, examples: ['saasrectory intro set acme --file intro.md', 'cat intro.md | saasrectory intro set acme --file -'],
+    async run(c) {
+      const slug = slugOf(c.args[0]), path = str(c, 'file');
+      if (path === undefined) throw usage('Pass --file with a Markdown file, or --file - to read standard input');
+      let text: string;
+      try { text = path === '-' ? c.io.readStdin() : readFileSync(path, 'utf8'); } catch { throw usage(`Cannot read ${path}`); }
+      const r = await c.api.products.setIntro(slug, text);
+      return { json: r, text: r.intro ? `${slug} has a ${r.intro.length.toLocaleString('en-US')} character introduction now.` : `${slug} has no introduction now.` };
+    },
+  },
   'faq set': {
     usage: 'faq set <slug>', about: 'Replace your listing\'s questions and answers. The file is a list like [{ "q": "Is there a free plan?", "a": "Yes." }].', opts: ['file'], auth: true, examples: ['saasrectory faq set acme --file faq.json'],
     async run(c) {

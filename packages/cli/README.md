@@ -72,6 +72,7 @@ saasrectory draft create --from-url https://acme.com --category "Developer Tools
 saasrectory draft update acme --file changes.json
 saasrectory draft update acme --tagline "Invoices that send themselves"
 saasrectory tags set acme invoicing,open-source     # replaces the tags; "" removes them all
+saasrectory intro set acme --file intro.md          # the long introduction, in Markdown
 saasrectory faq set acme --file faq.json            # [{ "q": "...", "a": "..." }]
 saasrectory connect set acme --file connect.json    # { "mcp": {...}, "cli": {...}, "api": {...} }
 ```
@@ -159,7 +160,7 @@ What `--json` prints:
 | `search`, `mcp`, `clis`, `apis`, `webhooks deliveries` | `{ "data": [...], "next_cursor": "..." or null }` |
 | `launches`, `categories`, `tags`, `alternatives`, `mine`, `webhooks list`, `badge --list` | `{ "data": [...] }`, plus `day`, or `name` and `listed`, or `slug` |
 | `show`, `draft create`, `draft update` | the product |
-| `tags set`, `faq set`, `connect set`, `vote`, `unvote`, `webhooks add`, `webhooks test` | the API's answer: `{ "tags" }`, `{ "faq" }`, `{ "connect" }`, `{ "slug", "voted", "votes" }`, the webhook with its `secret`, `{ "delivered", "status", "error" }` |
+| `tags set`, `intro set`, `faq set`, `connect set`, `vote`, `unvote`, `webhooks add`, `webhooks test` | the API's answer: `{ "tags" }`, `{ "intro" }`, `{ "faq" }`, `{ "connect" }`, `{ "slug", "voted", "votes" }`, the webhook with its `secret`, `{ "delivered", "status", "error" }` |
 | `badge` | `{ "slug", "kind", "format", "dark", "snippet", "image_url", "listing_url" }` |
 | `mcp install` | `{ "slug", "name", "data": [{ "group", "client", "where", "code" }] }` |
 | `whoami` | the member, plus `key_source`: `"env"` or `"file"` |

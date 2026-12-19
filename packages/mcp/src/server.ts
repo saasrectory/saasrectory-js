@@ -73,7 +73,7 @@ export function createServer(options: Pick<ClientOptions, 'apiKey' | 'fetch' | '
     + '2. Call list_my_products. If one of my listings already has this website, update it with update_draft instead of making a second one.\n'
     + '3. Call list_categories and pick the closest category.\n'
     + '4. Show me the fields you plan to send (name, tagline, description, category, pricing, tags, pitch) and wait for my go-ahead.\n'
-    + '5. Call create_draft. Then call set_faq with up to 5 questions a buyer would ask, answered only from the website.\n'
+    + '5. Call create_draft. Then call set_intro with a 300 to 700 word Markdown introduction, and set_faq with up to 5 questions a buyer would ask, answered only from the website.\n'
     + '6. Give me the manage_url from the answer: that is where I pick a plan and a launch day and submit it.\n\n'
     + 'Write only what the website supports. No invented numbers, customers or claims.',
   ));
