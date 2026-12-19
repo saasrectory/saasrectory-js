@@ -1,0 +1,23 @@
+{
+  "name": "saasrectory",
+  "version": "0.1.0",
+  "description": "Command-line tool for the Saasrectory directory of SaaS products: search, manage your listing, badges and webhooks",
+  "license": "MIT",
+  "homepage": "https://saasrectory.com/developers",
+  "keywords": ["saasrectory", "cli", "saas", "directory", "agents"],
+  "type": "module",
+  "bin": { "saasrectory": "dist/bin.js", "saasr": "dist/bin.js" },
+  "files": ["dist"],
+  "engines": { "node": ">=20" },
+  "publishConfig": { "access": "public" },
+  "scripts": {
+    "sdk": "tsc -p ../sdk/tsconfig.json",
+    "typecheck": "npm run sdk && tsc -p tsconfig.test.json --noEmit",
+    "test": "npm run sdk && tsc -p tsconfig.test.json && node --test .test/test/*.test.js",
+    "build": "npm run sdk && tsc -p tsconfig.json",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@saasrectory/sdk": "^0.1.0"
+  }
+}
