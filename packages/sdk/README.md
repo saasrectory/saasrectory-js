@@ -2,8 +2,6 @@
 
 A typed client for the [Saasrectory API](https://saasrectory.com/developers). No dependencies. Runs wherever `fetch` and Web Crypto exist: Node 20+, Deno, Bun, browsers and edge runtimes.
 
-> Not on npm yet, and the package name is not final. Until it is published, build it from this repository.
-
 ```sh
 npm install @saasrectory/sdk
 ```

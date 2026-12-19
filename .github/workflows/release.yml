@@ -1,8 +1,8 @@
 name: Release
 
 # Publishes every public package to npm when a version tag like v0.1.0 is pushed.
-# Needs one repository secret, NPM_TOKEN: an npm automation token that may publish these packages.
-# Without it the publish step fails and nothing is released.
+# Published from GitHub Actions with provenance, so npm shows the commit and run each release came from.
+# Needs one repository secret, NPM_TOKEN: an npm token that may publish these packages.
 
 on:
   push:

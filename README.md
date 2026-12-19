@@ -1,14 +1,22 @@
 # Saasrectory developer tools
 
-Open-source tools for the [Saasrectory](https://saasrectory.com) API. Docs: <https://saasrectory.com/developers>.
+[![CI](https://github.com/saasrectory/saasrectory-js/actions/workflows/ci.yml/badge.svg)](https://github.com/saasrectory/saasrectory-js/actions/workflows/ci.yml)
 
-| Package | Folder | What it is | State |
+Open-source tools for the [Saasrectory](https://saasrectory.com) API: a directory of SaaS products that people and AI agents can read and makers can manage from code. Docs are in [`docs/`](docs) and at <https://saasrectory.com/developers>.
+
+| Package | Folder | What it is | Install |
 | --- | --- | --- | --- |
-| `@saasrectory/sdk` | [`packages/sdk`](packages/sdk) | Typed JavaScript and TypeScript client, with webhook verification | Built, not yet on npm |
-| `saasrectory` | [`packages/cli`](packages/cli) | Command-line tool for the same API, with JSON output for agents | Built, not yet on npm |
-| `@saasrectory/mcp` | [`packages/mcp`](packages/mcp) | Local MCP server, for clients that cannot use the remote one at `https://saasrectory.com/api/mcp` | Built, not yet on npm |
+| `@saasrectory/sdk` | [`packages/sdk`](packages/sdk) | Typed JavaScript and TypeScript client, with webhook verification | `npm install @saasrectory/sdk` |
+| `saasrectory` | [`packages/cli`](packages/cli) | Command-line tool for the same API, with JSON output for agents | `npm install -g saasrectory` |
+| `@saasrectory/mcp` | [`packages/mcp`](packages/mcp) | Local MCP server, for clients that cannot use the remote one at `https://saasrectory.com/api/mcp` | `npx -y @saasrectory/mcp` |
 
-The package names are not final and none is published yet. Until they are, build from this repository.
+## Docs
+
+- [Getting started](docs/getting-started.md)
+- [API reference](docs/api.md), generated from `openapi.json`
+- [Webhooks](docs/webhooks.md)
+- [MCP server](docs/mcp.md)
+- [Badges](docs/badges.md)
 
 ## The API description
 
@@ -23,17 +31,14 @@ npm ci
 npm run typecheck
 npm test        # offline, against a stubbed fetch
 npm run build
+npm run docs     # rewrites docs/api.md from openapi.json
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ## Releases
 
-Pushing a tag like `v0.1.0` runs `.github/workflows/release.yml`, which publishes every public package to npm with provenance. It needs one repository secret:
-
-- `NPM_TOKEN`: an npm automation token that may publish these packages.
-
-Before the first release, add a `repository` field pointing at this GitHub repository to each package's `package.json`. npm refuses a provenance publish without one that matches.
+Pushing a tag like `v0.1.0` runs `.github/workflows/release.yml`. It tests, builds and publishes every package to npm from GitHub Actions with [provenance](https://docs.npmjs.com/generating-provenance-statements), so each release on npm links back to the commit and workflow run that built it. Nothing is published from a laptop.
 
 ## License
 

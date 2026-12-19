@@ -2,8 +2,6 @@
 
 The [Saasrectory](https://saasrectory.com) directory from a terminal: search it, manage your own listing, print badges, and set up webhooks. Built on [`@saasrectory/sdk`](../sdk), with no other dependency. Needs Node 20 or newer.
 
-> Not on npm yet, and the package name is not final. Until it is published, build it from this repository: `npm ci && npm run build`, then run `node packages/cli/dist/bin.js`.
-
 ```sh
 npm install -g saasrectory
 saasrectory search crm

@@ -4,8 +4,6 @@ An MCP server that gives an AI assistant the [Saasrectory](https://saasrectory.c
 
 It runs on your machine over stdio and calls the public Saasrectory API. There is also a hosted server at `https://saasrectory.com/api/mcp` with the same tools; use that one when your client can connect to a URL, and this package when it can only start a local command.
 
-> Not on npm yet, and the package name is not final. Until it is published, `npx -y @saasrectory/mcp` will not work: [build it from this repository](#build-from-source) and use `node /path/to/packages/mcp/dist/bin.js` as the command instead.
-
 Needs Node 20 or newer.
 
 ## Tools

@@ -1,0 +1,20 @@
+name: Feature request
+description: Something the SDK, CLI or MCP server should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: The task, not the solution
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: These packages follow the API. If the API has no way to do it, say so and it will be passed on.

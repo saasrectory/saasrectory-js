@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/saasrectory/saasrectory-js/security/advisories/new
+    about: Privately, please. Not in a public issue.
+  - name: The site or the API itself
+    url: https://saasrectory.com
+    about: A problem with a listing, an account or the API's behaviour
+  - name: API docs
+    url: https://saasrectory.com/developers
+    about: Keys, endpoints, webhooks and the hosted MCP server
