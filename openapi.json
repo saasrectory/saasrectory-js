@@ -1,0 +1,4984 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Saasrectory API",
+    "version": "1.0.0",
+    "description": "Read the Saasrectory catalog and manage your own listings. JSON only. Reads work without a key at 30 requests a minute per address; with a key the limit is 120 a minute per key. Every answer carries RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset (seconds). Keys are made at https://saasrectory.com/me/api. Cookies are never read."
+  },
+  "servers": [
+    {
+      "url": "https://saasrectory.com/api/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Catalog",
+      "description": "Public reads."
+    },
+    {
+      "name": "Account",
+      "description": "The key's owner."
+    },
+    {
+      "name": "Listings",
+      "description": "Changes to your own listings, and votes and reviews."
+    },
+    {
+      "name": "Webhooks"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "getIndex",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Where the docs, this description and the MCP server are",
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "docs": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "openapi": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "mcp": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "getOpenApi",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "This description",
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products": {
+      "get": {
+        "operationId": "listProducts",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Search and list live products",
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Words to find. Each must start a word in the name, tagline, category, description, a tag or an add-on.",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Only this category.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "AI",
+                "Analytics",
+                "Community",
+                "Customer Support",
+                "Developer Tools",
+                "E-commerce",
+                "Finance",
+                "HR",
+                "Marketing",
+                "No-Code",
+                "Productivity",
+                "Sales",
+                "Security"
+              ]
+            }
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "description": "Only listings with this tag.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pricing",
+            "in": "query",
+            "description": "Only this pricing model.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Free",
+                "Freemium",
+                "Paid",
+                "Open Source"
+              ]
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "description": "Only listings that run here.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Web",
+                "iOS",
+                "iPad",
+                "Android",
+                "Mac",
+                "Windows",
+                "Linux",
+                "CLI",
+                "Browser extension",
+                "VS Code extension",
+                "JetBrains plugin",
+                "Slack app",
+                "Teams app",
+                "Discord bot",
+                "Figma plugin",
+                "WordPress plugin",
+                "Shopify app",
+                "Apple Watch",
+                "Vision Pro",
+                "API",
+                "SDK",
+                "MCP server",
+                "Self-hosted"
+              ]
+            }
+          },
+          {
+            "name": "has",
+            "in": "query",
+            "description": "Only listings with this developer add-on.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mcp",
+                "cli",
+                "api"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Order.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "trending",
+                "new",
+                "votes",
+                "rating"
+              ],
+              "default": "trending"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Rows per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "next_cursor from the page before.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Product"
+                      }
+                    },
+                    "next_cursor": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Pass as cursor to get the next page. null on the last page."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createProduct",
+        "tags": [
+          "Listings"
+        ],
+        "summary": "Create a draft",
+        "description": "Makes a draft, exactly as the site's submit form does. It goes live only after the maker picks a plan and a day, verifies the badge or pays, and submits on the site (manage_url). The API offers no way around those steps.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Any string up to 200 characters. A repeat of the same POST with the same key within 24 hours gets the first answer back and changes nothing.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductInput",
+                "required": [
+                  "name",
+                  "tagline",
+                  "url",
+                  "category",
+                  "pricing"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The draft",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnProduct"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the write scope, or the listing is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The site's own rules refused it. The message says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/{slug}": {
+      "parameters": [
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "description": "The listing's slug.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getProduct",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "One product",
+        "description": "A live listing, with its competitors. With the maker's own key it answers at any stage, as OwnProduct.",
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Product"
+                    },
+                    {
+                      "$ref": "#/components/schemas/OwnProduct"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing, or not visible to you.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateProduct",
+        "tags": [
+          "Listings"
+        ],
+        "summary": "Edit your listing",
+        "description": "Fields left out keep their value. A launch in review cannot be edited. Edits to an approved listing pass the wording and domain checks before they are saved.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnProduct"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the write scope, or the listing is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing, or not visible to you.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The site's own rules refused it. The message says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/{slug}/reviews": {
+      "parameters": [
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "description": "The listing's slug.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "listReviews",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Reviews of a product, most helpful first",
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Rows per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "next_cursor from the page before.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Review"
+                      }
+                    },
+                    "next_cursor": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Pass as cursor to get the next page. null on the last page."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing, or not visible to you.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createReview",
+        "tags": [
+          "Listings"
+        ],
+        "summary": "Review a product",
+        "description": "One review per member and product, and not of your own product. A second one answers 409.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Any string up to 200 characters. A repeat of the same POST with the same key within 24 hours gets the first answer back and changes nothing.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The review",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the write scope, or the listing is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing, or not visible to you.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "You already reviewed this product.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The site's own rules refused it. The message says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/{slug}/alternatives": {
+      "parameters": [
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "description": "A listing's slug, or the slug of a product that is not listed here, like intercom.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "listAlternatives",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "What is offered instead of a product",
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Product"
+                      }
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "listed": {
+                      "type": "boolean",
+                      "description": "Whether the product asked about is itself listed here."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing, or not visible to you.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/{slug}/tags": {
+      "parameters": [
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "description": "The listing's slug.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "put": {
+        "operationId": "setTags",
+        "tags": [
+          "Listings"
+        ],
+        "summary": "Replace your listing's tags",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "tags"
+                ],
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Up to 8 free-form tags. They are lowercased and turned into slugs."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the write scope, or the listing is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing, or not visible to you.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The site's own rules refused it. The message says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/{slug}/faq": {
+      "parameters": [
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "description": "The listing's slug.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "put": {
+        "operationId": "setFaq",
+        "tags": [
+          "Listings"
+        ],
+        "summary": "Replace your listing's questions and answers",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "faq"
+                ],
+                "properties": {
+                  "faq": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "description": "Up to 10 questions with answers. Sending the list replaces the old one.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "q",
+                        "a"
+                      ],
+                      "properties": {
+                        "q": {
+                          "type": "string",
+                          "description": "The question, 8 to 160 characters."
+                        },
+                        "a": {
+                          "type": "string",
+                          "description": "The answer, 20 to 800 characters."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "faq": {
+                      "type": "array",
+                      "maxItems": 10,
+                      "description": "Up to 10 questions with answers. Sending the list replaces the old one.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "q",
+                          "a"
+                        ],
+                        "properties": {
+                          "q": {
+                            "type": "string",
+                            "description": "The question, 8 to 160 characters."
+                          },
+                          "a": {
+                            "type": "string",
+                            "description": "The answer, 20 to 800 characters."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the write scope, or the listing is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing, or not visible to you.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The site's own rules refused it. The message says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/{slug}/connect": {
+      "parameters": [
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "description": "The listing's slug.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "put": {
+        "operationId": "setConnect",
+        "tags": [
+          "Listings"
+        ],
+        "summary": "Replace your listing's developer add-ons",
+        "description": "A part left out or sent empty is removed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Connect"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "connect": {
+                      "$ref": "#/components/schemas/Connect"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the write scope, or the listing is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing, or not visible to you.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The site's own rules refused it. The message says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/{slug}/vote": {
+      "parameters": [
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "description": "The listing's slug.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "vote",
+        "tags": [
+          "Listings"
+        ],
+        "summary": "Upvote a product",
+        "description": "One vote per member. Voting twice changes nothing.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Any string up to 200 characters. A repeat of the same POST with the same key within 24 hours gets the first answer back and changes nothing.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Vote"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the write scope, or the listing is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing, or not visible to you.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unvote",
+        "tags": [
+          "Listings"
+        ],
+        "summary": "Take your upvote back",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Vote"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the write scope, or the listing is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing, or not visible to you.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/categories": {
+      "get": {
+        "operationId": "listCategories",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Every category with how many live listings it has",
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tags": {
+      "get": {
+        "operationId": "listTags",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Tags in use, most used first",
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "tag": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/launches": {
+      "get": {
+        "operationId": "listLaunches",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "One day's launch board, best first",
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "day",
+            "in": "query",
+            "description": "A UTC day like 2026-01-31. Default: today.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Product"
+                      }
+                    },
+                    "day": {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/leaderboard": {
+      "get": {
+        "operationId": "getLeaderboard",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "The top 50 members by XP",
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Member"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mcp-servers": {
+      "get": {
+        "operationId": "listMcpServers",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Live listings with an MCP server, most upvoted first",
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Only this category.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "AI",
+                "Analytics",
+                "Community",
+                "Customer Support",
+                "Developer Tools",
+                "E-commerce",
+                "Finance",
+                "HR",
+                "Marketing",
+                "No-Code",
+                "Productivity",
+                "Sales",
+                "Security"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Rows per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "next_cursor from the page before.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Product"
+                      }
+                    },
+                    "next_cursor": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Pass as cursor to get the next page. null on the last page."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clis": {
+      "get": {
+        "operationId": "listClis",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Live listings with a command-line tool, most upvoted first",
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Only this category.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "AI",
+                "Analytics",
+                "Community",
+                "Customer Support",
+                "Developer Tools",
+                "E-commerce",
+                "Finance",
+                "HR",
+                "Marketing",
+                "No-Code",
+                "Productivity",
+                "Sales",
+                "Security"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Rows per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "next_cursor from the page before.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Product"
+                      }
+                    },
+                    "next_cursor": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Pass as cursor to get the next page. null on the last page."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/apis": {
+      "get": {
+        "operationId": "listApis",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Live listings with a public API, most upvoted first",
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Only this category.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "AI",
+                "Analytics",
+                "Community",
+                "Customer Support",
+                "Developer Tools",
+                "E-commerce",
+                "Finance",
+                "HR",
+                "Marketing",
+                "No-Code",
+                "Productivity",
+                "Sales",
+                "Security"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Rows per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "next_cursor from the page before.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Product"
+                      }
+                    },
+                    "next_cursor": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Pass as cursor to get the next page. null on the last page."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/badges/{slug}": {
+      "parameters": [
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "description": "The listing's slug.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "listBadges",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "The badges a live product has earned",
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "featured",
+                              "upvotes",
+                              "rating",
+                              "toprated",
+                              "day",
+                              "winner",
+                              "month",
+                              "year",
+                              "category",
+                              "soon",
+                              "promoted",
+                              "verified"
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "image_url": {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          "image_url_dark": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        }
+                      }
+                    },
+                    "slug": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing, or not visible to you.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me": {
+      "get": {
+        "operationId": "getMe",
+        "tags": [
+          "Account"
+        ],
+        "summary": "Who the key belongs to",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "handle": {
+                      "type": "string"
+                    },
+                    "profile_url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "xp": {
+                      "type": "integer"
+                    },
+                    "level": {
+                      "type": "integer"
+                    },
+                    "level_name": {
+                      "type": "string"
+                    },
+                    "scopes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "read",
+                          "write"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/products": {
+      "get": {
+        "operationId": "listMyProducts",
+        "tags": [
+          "Account"
+        ],
+        "summary": "Your own listings at every stage, newest first",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OwnProduct"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhooks": {
+      "get": {
+        "operationId": "listWebhooks",
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Your webhooks",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Webhook"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createWebhook",
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Add a webhook",
+        "description": "Up to 5. The answer is the only time the secret is shown.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Any string up to 200 characters. A repeat of the same POST with the same key within 24 hours gets the first answer back and changes nothing.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookInput",
+                "required": [
+                  "url",
+                  "events"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The webhook, with its secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Webhook"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the write scope, or the listing is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The site's own rules refused it. The message says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhooks/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "The webhook's id.",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getWebhook",
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "One webhook",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Webhook"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing, or not visible to you.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateWebhook",
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Change a webhook, turn it on or off, or rotate its secret",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Webhook"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the write scope, or the listing is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing, or not visible to you.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The site's own rules refused it. The message says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteWebhook",
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Delete a webhook",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the write scope, or the listing is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing, or not visible to you.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhooks/{id}/test": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "The webhook's id.",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "testWebhook",
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Send a ping event now",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "delivered": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "error": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the write scope, or the listing is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing, or not visible to you.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The site's own rules refused it. The message says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhooks/{id}/deliveries": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "The webhook's id.",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "listDeliveries",
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "A webhook's latest 200 deliveries, newest first",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Rows per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "next_cursor from the page before.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Delivery"
+                      }
+                    },
+                    "next_cursor": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Pass as cursor to get the next page. null on the last page."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing, or not visible to you.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "event": {
+      "post": {
+        "summary": "An event about one of your products",
+        "description": "Signed in the Saasrectory-Signature header: t=<unix seconds>,v1=<hex HMAC-SHA256 of \"t.body\" with the webhook's secret>. Answer 2xx within 5 seconds. Anything else is tried again: 6 tries over about a day.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A key from https://saasrectory.com/me/api, starting with sr_live_. Scopes: read, or read and write."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Stable, for programs.",
+                "enum": [
+                  "invalid_json",
+                  "invalid_parameter",
+                  "invalid_cursor",
+                  "invalid_key",
+                  "key_required",
+                  "scope_required",
+                  "forbidden",
+                  "not_found",
+                  "method_not_allowed",
+                  "conflict",
+                  "idempotency_in_progress",
+                  "idempotency_key_reused",
+                  "too_large",
+                  "refused",
+                  "rate_limited",
+                  "internal"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "description": "For people. Says what to change."
+              }
+            }
+          }
+        }
+      },
+      "Product": {
+        "type": "object",
+        "description": "A live listing as anyone may see it.",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "The listing's identifier in every path."
+          },
+          "listing_url": {
+            "type": "string",
+            "description": "The listing on the site.",
+            "format": "uri"
+          },
+          "maker": {
+            "type": "string",
+            "description": "The maker's handle."
+          },
+          "name": {
+            "type": "string",
+            "description": "Product name, 2 to 40 characters."
+          },
+          "tagline": {
+            "type": "string",
+            "description": "One line, 10 to 80 characters."
+          },
+          "description": {
+            "type": "string",
+            "description": "Up to 2000 characters."
+          },
+          "url": {
+            "type": "string",
+            "description": "The product website, a full http(s) address. An approved listing has to stay on the same site.",
+            "format": "uri"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "AI",
+              "Analytics",
+              "Community",
+              "Customer Support",
+              "Developer Tools",
+              "E-commerce",
+              "Finance",
+              "HR",
+              "Marketing",
+              "No-Code",
+              "Productivity",
+              "Sales",
+              "Security"
+            ]
+          },
+          "niche": {
+            "type": "string",
+            "description": "The narrow kind of tool inside its category, up to 40 characters."
+          },
+          "pricing": {
+            "type": "string",
+            "enum": [
+              "Free",
+              "Freemium",
+              "Paid",
+              "Open Source"
+            ]
+          },
+          "price_from": {
+            "type": "string",
+            "description": "Starting price as free text, like $19/month. Up to 24 characters."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Up to 8 free-form tags. They are lowercased and turned into slugs."
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Web",
+                "iOS",
+                "iPad",
+                "Android",
+                "Mac",
+                "Windows",
+                "Linux",
+                "CLI",
+                "Browser extension",
+                "VS Code extension",
+                "JetBrains plugin",
+                "Slack app",
+                "Teams app",
+                "Discord bot",
+                "Figma plugin",
+                "WordPress plugin",
+                "Shopify app",
+                "Apple Watch",
+                "Vision Pro",
+                "API",
+                "SDK",
+                "MCP server",
+                "Self-hosted"
+              ]
+            },
+            "description": "Where it runs."
+          },
+          "integrations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Other tools it connects to, up to 12."
+          },
+          "stack": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What it is built with, up to 12."
+          },
+          "video": {
+            "type": "string",
+            "description": "A YouTube, Vimeo or Loom share link, or empty."
+          },
+          "links": {
+            "type": "object",
+            "description": "Extra links by kind, https only. Sending links replaces all of them. Kinds: docs, changelog, x, linkedin, github, discord, youtube, instagram, tiktok, facebook, threads, bluesky, reddit, telegram, producthunt, mastodon.",
+            "additionalProperties": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "competitors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names of products it competes with, up to 6."
+          },
+          "pitch": {
+            "type": "object",
+            "description": "The short answers a buyer scans first.",
+            "properties": {
+              "problem": {
+                "type": "string",
+                "description": "What hurts, up to 90 characters."
+              },
+              "solution": {
+                "type": "string",
+                "description": "How the product fixes it, up to 90 characters."
+              },
+              "audience": {
+                "type": "string",
+                "description": "Who it is for, up to 90 characters."
+              },
+              "use_cases": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Up to 6, 60 characters each."
+              },
+              "features": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Up to 10, 80 characters each."
+              }
+            }
+          },
+          "company": {
+            "type": "object",
+            "description": "Who is behind the product.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Up to 80 characters."
+              },
+              "founded": {
+                "type": "string",
+                "description": "A year, like 2021."
+              },
+              "size": {
+                "type": "string",
+                "enum": [
+                  "",
+                  "Just me",
+                  "2 to 10",
+                  "11 to 50",
+                  "51 to 200",
+                  "201 to 500",
+                  "501 to 1,000",
+                  "Over 1,000"
+                ]
+              },
+              "city": {
+                "type": "string",
+                "description": "City."
+              },
+              "country": {
+                "type": "string",
+                "description": "Country."
+              }
+            }
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Logo image.",
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "screenshots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Screenshot images."
+          },
+          "faq": {
+            "type": "array",
+            "maxItems": 10,
+            "description": "Up to 10 questions with answers. Sending the list replaces the old one.",
+            "items": {
+              "type": "object",
+              "required": [
+                "q",
+                "a"
+              ],
+              "properties": {
+                "q": {
+                  "type": "string",
+                  "description": "The question, 8 to 160 characters."
+                },
+                "a": {
+                  "type": "string",
+                  "description": "The answer, 20 to 800 characters."
+                }
+              }
+            }
+          },
+          "connect": {
+            "type": "object",
+            "description": "Developer add-ons. Field names inside are camelCase, as the site stores them. Every address must be public https. Never send a real key or token: name the variable or header.",
+            "properties": {
+              "mcp": {
+                "type": "object",
+                "description": "An MCP server. Needs url or pkg.",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The key the server gets in a client config: lowercase letters, numbers, - and _."
+                  },
+                  "registry": {
+                    "type": "string",
+                    "description": "Its name in the MCP registry, like io.github.you/server."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Remote endpoint."
+                  },
+                  "transport": {
+                    "type": "string",
+                    "enum": [
+                      "streamable-http",
+                      "sse"
+                    ]
+                  },
+                  "runner": {
+                    "type": "string",
+                    "enum": [
+                      "npx",
+                      "uvx",
+                      "bunx",
+                      "docker"
+                    ]
+                  },
+                  "pkg": {
+                    "type": "string",
+                    "description": "The package a local server runs from."
+                  },
+                  "args": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Extra arguments, up to 12."
+                  },
+                  "env": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Names of the environment variables it needs. Names only."
+                  },
+                  "auth": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "api-key",
+                      "bearer",
+                      "oauth"
+                    ]
+                  },
+                  "header": {
+                    "type": "string",
+                    "description": "The header a key goes in, by name."
+                  },
+                  "tools": {
+                    "type": "array",
+                    "maxItems": 40,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "name"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "toolsReadAt": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "description": "When this site last read the tools from the live server, in milliseconds. Read only."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "resources": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "prompts": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "repo": {
+                    "type": "string",
+                    "description": "Repository link."
+                  },
+                  "docs": {
+                    "type": "string",
+                    "description": "Docs link."
+                  },
+                  "license": {
+                    "type": "string",
+                    "description": "License name."
+                  },
+                  "official": {
+                    "type": "boolean",
+                    "description": "Maintained by the product's own team."
+                  }
+                }
+              },
+              "cli": {
+                "type": "object",
+                "description": "A command-line tool. Needs bin and at least one install.",
+                "properties": {
+                  "bin": {
+                    "type": "string",
+                    "description": "The command people type."
+                  },
+                  "installs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "via",
+                        "id"
+                      ],
+                      "properties": {
+                        "via": {
+                          "type": "string",
+                          "enum": [
+                            "npm",
+                            "pnpm",
+                            "brew",
+                            "curl",
+                            "pip",
+                            "pipx",
+                            "uv",
+                            "cargo",
+                            "go",
+                            "docker",
+                            "winget",
+                            "scoop"
+                          ]
+                        },
+                        "id": {
+                          "type": "string",
+                          "description": "The package, or the script address for curl."
+                        }
+                      }
+                    }
+                  },
+                  "repo": {
+                    "type": "string",
+                    "description": "Repository link."
+                  },
+                  "docs": {
+                    "type": "string",
+                    "description": "Docs link."
+                  },
+                  "examples": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "command"
+                      ],
+                      "properties": {
+                        "command": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "api": {
+                "type": "object",
+                "description": "A public API. Needs docs.",
+                "properties": {
+                  "docs": {
+                    "type": "string",
+                    "description": "Docs link."
+                  },
+                  "baseUrl": {
+                    "type": "string",
+                    "description": "Base URL."
+                  },
+                  "schemaUrl": {
+                    "type": "string",
+                    "description": "OpenAPI or GraphQL schema link."
+                  },
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "rest",
+                      "graphql",
+                      "grpc",
+                      "websocket"
+                    ]
+                  },
+                  "auth": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "apiKey",
+                        "bearer",
+                        "basic",
+                        "oauth2"
+                      ]
+                    }
+                  },
+                  "sdks": {
+                    "type": "array",
+                    "maxItems": 12,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "language",
+                        "url"
+                      ],
+                      "properties": {
+                        "language": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "rateLimit": {
+                    "type": "string",
+                    "description": "Rate limit in words."
+                  },
+                  "sandbox": {
+                    "type": "boolean"
+                  },
+                  "freeTier": {
+                    "type": "boolean"
+                  },
+                  "webhooks": {
+                    "type": "boolean"
+                  },
+                  "statusUrl": {
+                    "type": "string",
+                    "description": "Status page link."
+                  }
+                }
+              }
+            }
+          },
+          "deal": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "featured": {
+            "type": "boolean"
+          },
+          "votes": {
+            "type": "integer"
+          },
+          "review_count": {
+            "type": "integer"
+          },
+          "rating": {
+            "type": "number",
+            "description": "Average of 1 to 5, or 0 with no reviews."
+          },
+          "launched_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "When it launched. For the maker's own scheduled launch: the booked time.",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "relaunched_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "When it last relaunched.",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "OwnProduct": {
+        "type": "object",
+        "description": "A listing as its maker sees it, at any stage.",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "The listing's identifier in every path."
+          },
+          "listing_url": {
+            "type": "string",
+            "description": "The listing on the site.",
+            "format": "uri"
+          },
+          "maker": {
+            "type": "string",
+            "description": "The maker's handle."
+          },
+          "name": {
+            "type": "string",
+            "description": "Product name, 2 to 40 characters."
+          },
+          "tagline": {
+            "type": "string",
+            "description": "One line, 10 to 80 characters."
+          },
+          "description": {
+            "type": "string",
+            "description": "Up to 2000 characters."
+          },
+          "url": {
+            "type": "string",
+            "description": "The product website, a full http(s) address. An approved listing has to stay on the same site.",
+            "format": "uri"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "AI",
+              "Analytics",
+              "Community",
+              "Customer Support",
+              "Developer Tools",
+              "E-commerce",
+              "Finance",
+              "HR",
+              "Marketing",
+              "No-Code",
+              "Productivity",
+              "Sales",
+              "Security"
+            ]
+          },
+          "niche": {
+            "type": "string",
+            "description": "The narrow kind of tool inside its category, up to 40 characters."
+          },
+          "pricing": {
+            "type": "string",
+            "enum": [
+              "Free",
+              "Freemium",
+              "Paid",
+              "Open Source"
+            ]
+          },
+          "price_from": {
+            "type": "string",
+            "description": "Starting price as free text, like $19/month. Up to 24 characters."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Up to 8 free-form tags. They are lowercased and turned into slugs."
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Web",
+                "iOS",
+                "iPad",
+                "Android",
+                "Mac",
+                "Windows",
+                "Linux",
+                "CLI",
+                "Browser extension",
+                "VS Code extension",
+                "JetBrains plugin",
+                "Slack app",
+                "Teams app",
+                "Discord bot",
+                "Figma plugin",
+                "WordPress plugin",
+                "Shopify app",
+                "Apple Watch",
+                "Vision Pro",
+                "API",
+                "SDK",
+                "MCP server",
+                "Self-hosted"
+              ]
+            },
+            "description": "Where it runs."
+          },
+          "integrations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Other tools it connects to, up to 12."
+          },
+          "stack": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What it is built with, up to 12."
+          },
+          "video": {
+            "type": "string",
+            "description": "A YouTube, Vimeo or Loom share link, or empty."
+          },
+          "links": {
+            "type": "object",
+            "description": "Extra links by kind, https only. Sending links replaces all of them. Kinds: docs, changelog, x, linkedin, github, discord, youtube, instagram, tiktok, facebook, threads, bluesky, reddit, telegram, producthunt, mastodon.",
+            "additionalProperties": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "competitors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names of products it competes with, up to 6."
+          },
+          "pitch": {
+            "type": "object",
+            "description": "The short answers a buyer scans first.",
+            "properties": {
+              "problem": {
+                "type": "string",
+                "description": "What hurts, up to 90 characters."
+              },
+              "solution": {
+                "type": "string",
+                "description": "How the product fixes it, up to 90 characters."
+              },
+              "audience": {
+                "type": "string",
+                "description": "Who it is for, up to 90 characters."
+              },
+              "use_cases": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Up to 6, 60 characters each."
+              },
+              "features": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Up to 10, 80 characters each."
+              }
+            }
+          },
+          "company": {
+            "type": "object",
+            "description": "Who is behind the product.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Up to 80 characters."
+              },
+              "founded": {
+                "type": "string",
+                "description": "A year, like 2021."
+              },
+              "size": {
+                "type": "string",
+                "enum": [
+                  "",
+                  "Just me",
+                  "2 to 10",
+                  "11 to 50",
+                  "51 to 200",
+                  "201 to 500",
+                  "501 to 1,000",
+                  "Over 1,000"
+                ]
+              },
+              "city": {
+                "type": "string",
+                "description": "City."
+              },
+              "country": {
+                "type": "string",
+                "description": "Country."
+              },
+              "email": {
+                "type": "string",
+                "description": "Company email. Only the maker reads it back."
+              },
+              "phone": {
+                "type": "string",
+                "description": "With country code. Only the maker reads it back."
+              },
+              "address": {
+                "type": "string",
+                "description": "Street address. Only the maker reads it back."
+              }
+            }
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Logo image.",
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "screenshots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Screenshot images."
+          },
+          "faq": {
+            "type": "array",
+            "maxItems": 10,
+            "description": "Up to 10 questions with answers. Sending the list replaces the old one.",
+            "items": {
+              "type": "object",
+              "required": [
+                "q",
+                "a"
+              ],
+              "properties": {
+                "q": {
+                  "type": "string",
+                  "description": "The question, 8 to 160 characters."
+                },
+                "a": {
+                  "type": "string",
+                  "description": "The answer, 20 to 800 characters."
+                }
+              }
+            }
+          },
+          "connect": {
+            "type": "object",
+            "description": "Developer add-ons. Field names inside are camelCase, as the site stores them. Every address must be public https. Never send a real key or token: name the variable or header.",
+            "properties": {
+              "mcp": {
+                "type": "object",
+                "description": "An MCP server. Needs url or pkg.",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The key the server gets in a client config: lowercase letters, numbers, - and _."
+                  },
+                  "registry": {
+                    "type": "string",
+                    "description": "Its name in the MCP registry, like io.github.you/server."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Remote endpoint."
+                  },
+                  "transport": {
+                    "type": "string",
+                    "enum": [
+                      "streamable-http",
+                      "sse"
+                    ]
+                  },
+                  "runner": {
+                    "type": "string",
+                    "enum": [
+                      "npx",
+                      "uvx",
+                      "bunx",
+                      "docker"
+                    ]
+                  },
+                  "pkg": {
+                    "type": "string",
+                    "description": "The package a local server runs from."
+                  },
+                  "args": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Extra arguments, up to 12."
+                  },
+                  "env": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Names of the environment variables it needs. Names only."
+                  },
+                  "auth": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "api-key",
+                      "bearer",
+                      "oauth"
+                    ]
+                  },
+                  "header": {
+                    "type": "string",
+                    "description": "The header a key goes in, by name."
+                  },
+                  "tools": {
+                    "type": "array",
+                    "maxItems": 40,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "name"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "toolsReadAt": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "description": "When this site last read the tools from the live server, in milliseconds. Read only."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "resources": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "prompts": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "repo": {
+                    "type": "string",
+                    "description": "Repository link."
+                  },
+                  "docs": {
+                    "type": "string",
+                    "description": "Docs link."
+                  },
+                  "license": {
+                    "type": "string",
+                    "description": "License name."
+                  },
+                  "official": {
+                    "type": "boolean",
+                    "description": "Maintained by the product's own team."
+                  }
+                }
+              },
+              "cli": {
+                "type": "object",
+                "description": "A command-line tool. Needs bin and at least one install.",
+                "properties": {
+                  "bin": {
+                    "type": "string",
+                    "description": "The command people type."
+                  },
+                  "installs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "via",
+                        "id"
+                      ],
+                      "properties": {
+                        "via": {
+                          "type": "string",
+                          "enum": [
+                            "npm",
+                            "pnpm",
+                            "brew",
+                            "curl",
+                            "pip",
+                            "pipx",
+                            "uv",
+                            "cargo",
+                            "go",
+                            "docker",
+                            "winget",
+                            "scoop"
+                          ]
+                        },
+                        "id": {
+                          "type": "string",
+                          "description": "The package, or the script address for curl."
+                        }
+                      }
+                    }
+                  },
+                  "repo": {
+                    "type": "string",
+                    "description": "Repository link."
+                  },
+                  "docs": {
+                    "type": "string",
+                    "description": "Docs link."
+                  },
+                  "examples": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "command"
+                      ],
+                      "properties": {
+                        "command": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "api": {
+                "type": "object",
+                "description": "A public API. Needs docs.",
+                "properties": {
+                  "docs": {
+                    "type": "string",
+                    "description": "Docs link."
+                  },
+                  "baseUrl": {
+                    "type": "string",
+                    "description": "Base URL."
+                  },
+                  "schemaUrl": {
+                    "type": "string",
+                    "description": "OpenAPI or GraphQL schema link."
+                  },
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "rest",
+                      "graphql",
+                      "grpc",
+                      "websocket"
+                    ]
+                  },
+                  "auth": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "apiKey",
+                        "bearer",
+                        "basic",
+                        "oauth2"
+                      ]
+                    }
+                  },
+                  "sdks": {
+                    "type": "array",
+                    "maxItems": 12,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "language",
+                        "url"
+                      ],
+                      "properties": {
+                        "language": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "rateLimit": {
+                    "type": "string",
+                    "description": "Rate limit in words."
+                  },
+                  "sandbox": {
+                    "type": "boolean"
+                  },
+                  "freeTier": {
+                    "type": "boolean"
+                  },
+                  "webhooks": {
+                    "type": "boolean"
+                  },
+                  "statusUrl": {
+                    "type": "string",
+                    "description": "Status page link."
+                  }
+                }
+              }
+            }
+          },
+          "deal": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "featured": {
+            "type": "boolean"
+          },
+          "votes": {
+            "type": "integer"
+          },
+          "review_count": {
+            "type": "integer"
+          },
+          "rating": {
+            "type": "number",
+            "description": "Average of 1 to 5, or 0 with no reviews."
+          },
+          "launched_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "When it launched. For the maker's own scheduled launch: the booked time.",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "relaunched_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "When it last relaunched.",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "support_email": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "changes",
+              "review",
+              "scheduled",
+              "live",
+              "hidden"
+            ],
+            "description": "draft: not submitted. changes: sent back by a moderator. review: with a moderator. scheduled: approved, not started. live. hidden: badge missing past the grace period."
+          },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "free",
+              "launch",
+              "featured"
+            ]
+          },
+          "badge_verified": {
+            "type": "boolean"
+          },
+          "reject_reason": {
+            "type": "string"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "When the draft was made.",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "manage_url": {
+            "type": "string",
+            "description": "Where the maker picks a plan and a day, verifies the badge or pays, and submits. None of that can be done through the API.",
+            "format": "uri"
+          }
+        }
+      },
+      "ProductInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Product name, 2 to 40 characters."
+          },
+          "tagline": {
+            "type": "string",
+            "description": "One line, 10 to 80 characters."
+          },
+          "description": {
+            "type": "string",
+            "description": "Up to 2000 characters."
+          },
+          "url": {
+            "type": "string",
+            "description": "The product website, a full http(s) address. An approved listing has to stay on the same site.",
+            "format": "uri"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "AI",
+              "Analytics",
+              "Community",
+              "Customer Support",
+              "Developer Tools",
+              "E-commerce",
+              "Finance",
+              "HR",
+              "Marketing",
+              "No-Code",
+              "Productivity",
+              "Sales",
+              "Security"
+            ]
+          },
+          "niche": {
+            "type": "string",
+            "description": "The narrow kind of tool inside its category, up to 40 characters."
+          },
+          "pricing": {
+            "type": "string",
+            "enum": [
+              "Free",
+              "Freemium",
+              "Paid",
+              "Open Source"
+            ]
+          },
+          "price_from": {
+            "type": "string",
+            "description": "Starting price as free text, like $19/month. Up to 24 characters."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Up to 8 free-form tags. They are lowercased and turned into slugs."
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Web",
+                "iOS",
+                "iPad",
+                "Android",
+                "Mac",
+                "Windows",
+                "Linux",
+                "CLI",
+                "Browser extension",
+                "VS Code extension",
+                "JetBrains plugin",
+                "Slack app",
+                "Teams app",
+                "Discord bot",
+                "Figma plugin",
+                "WordPress plugin",
+                "Shopify app",
+                "Apple Watch",
+                "Vision Pro",
+                "API",
+                "SDK",
+                "MCP server",
+                "Self-hosted"
+              ]
+            },
+            "description": "Where it runs."
+          },
+          "integrations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Other tools it connects to, up to 12."
+          },
+          "stack": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What it is built with, up to 12."
+          },
+          "video": {
+            "type": "string",
+            "description": "A YouTube, Vimeo or Loom share link, or empty."
+          },
+          "links": {
+            "type": "object",
+            "description": "Extra links by kind, https only. Sending links replaces all of them. Kinds: docs, changelog, x, linkedin, github, discord, youtube, instagram, tiktok, facebook, threads, bluesky, reddit, telegram, producthunt, mastodon.",
+            "additionalProperties": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "competitors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names of products it competes with, up to 6."
+          },
+          "pitch": {
+            "type": "object",
+            "description": "The short answers a buyer scans first.",
+            "properties": {
+              "problem": {
+                "type": "string",
+                "description": "What hurts, up to 90 characters."
+              },
+              "solution": {
+                "type": "string",
+                "description": "How the product fixes it, up to 90 characters."
+              },
+              "audience": {
+                "type": "string",
+                "description": "Who it is for, up to 90 characters."
+              },
+              "use_cases": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Up to 6, 60 characters each."
+              },
+              "features": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Up to 10, 80 characters each."
+              }
+            }
+          },
+          "company": {
+            "type": "object",
+            "description": "Who is behind the product.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Up to 80 characters."
+              },
+              "founded": {
+                "type": "string",
+                "description": "A year, like 2021."
+              },
+              "size": {
+                "type": "string",
+                "enum": [
+                  "",
+                  "Just me",
+                  "2 to 10",
+                  "11 to 50",
+                  "51 to 200",
+                  "201 to 500",
+                  "501 to 1,000",
+                  "Over 1,000"
+                ]
+              },
+              "city": {
+                "type": "string",
+                "description": "City."
+              },
+              "country": {
+                "type": "string",
+                "description": "Country."
+              },
+              "email": {
+                "type": "string",
+                "description": "Company email. Only the maker reads it back."
+              },
+              "phone": {
+                "type": "string",
+                "description": "With country code. Only the maker reads it back."
+              },
+              "address": {
+                "type": "string",
+                "description": "Street address. Only the maker reads it back."
+              }
+            }
+          },
+          "support_email": {
+            "type": "string",
+            "description": "Where buyers ask for help. Only the maker reads it back."
+          }
+        }
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "author": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "pros": {
+            "type": "string"
+          },
+          "cons": {
+            "type": "string"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "The maker's public answer."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scores": {
+            "type": "object",
+            "properties": {
+              "ease": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "support": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "helpful_count": {
+            "type": "integer"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "When it was posted.",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ReviewInput": {
+        "type": "object",
+        "required": [
+          "rating",
+          "body"
+        ],
+        "properties": {
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "title": {
+            "type": "string",
+            "description": "Up to 100 characters."
+          },
+          "body": {
+            "type": "string",
+            "description": "20 to 3000 characters."
+          },
+          "pros": {
+            "type": "string",
+            "description": "Up to 300 characters."
+          },
+          "cons": {
+            "type": "string",
+            "description": "Up to 300 characters."
+          },
+          "ease": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "support": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          }
+        }
+      },
+      "Connect": {
+        "type": "object",
+        "description": "Developer add-ons. Field names inside are camelCase, as the site stores them. Every address must be public https. Never send a real key or token: name the variable or header.",
+        "properties": {
+          "mcp": {
+            "type": "object",
+            "description": "An MCP server. Needs url or pkg.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "The key the server gets in a client config: lowercase letters, numbers, - and _."
+              },
+              "registry": {
+                "type": "string",
+                "description": "Its name in the MCP registry, like io.github.you/server."
+              },
+              "url": {
+                "type": "string",
+                "description": "Remote endpoint."
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "streamable-http",
+                  "sse"
+                ]
+              },
+              "runner": {
+                "type": "string",
+                "enum": [
+                  "npx",
+                  "uvx",
+                  "bunx",
+                  "docker"
+                ]
+              },
+              "pkg": {
+                "type": "string",
+                "description": "The package a local server runs from."
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Extra arguments, up to 12."
+              },
+              "env": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Names of the environment variables it needs. Names only."
+              },
+              "auth": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "api-key",
+                  "bearer",
+                  "oauth"
+                ]
+              },
+              "header": {
+                "type": "string",
+                "description": "The header a key goes in, by name."
+              },
+              "tools": {
+                "type": "array",
+                "maxItems": 40,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "toolsReadAt": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "When this site last read the tools from the live server, in milliseconds. Read only."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "resources": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "prompts": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "repo": {
+                "type": "string",
+                "description": "Repository link."
+              },
+              "docs": {
+                "type": "string",
+                "description": "Docs link."
+              },
+              "license": {
+                "type": "string",
+                "description": "License name."
+              },
+              "official": {
+                "type": "boolean",
+                "description": "Maintained by the product's own team."
+              }
+            }
+          },
+          "cli": {
+            "type": "object",
+            "description": "A command-line tool. Needs bin and at least one install.",
+            "properties": {
+              "bin": {
+                "type": "string",
+                "description": "The command people type."
+              },
+              "installs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "via",
+                    "id"
+                  ],
+                  "properties": {
+                    "via": {
+                      "type": "string",
+                      "enum": [
+                        "npm",
+                        "pnpm",
+                        "brew",
+                        "curl",
+                        "pip",
+                        "pipx",
+                        "uv",
+                        "cargo",
+                        "go",
+                        "docker",
+                        "winget",
+                        "scoop"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "description": "The package, or the script address for curl."
+                    }
+                  }
+                }
+              },
+              "repo": {
+                "type": "string",
+                "description": "Repository link."
+              },
+              "docs": {
+                "type": "string",
+                "description": "Docs link."
+              },
+              "examples": {
+                "type": "array",
+                "maxItems": 6,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "command"
+                  ],
+                  "properties": {
+                    "command": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "api": {
+            "type": "object",
+            "description": "A public API. Needs docs.",
+            "properties": {
+              "docs": {
+                "type": "string",
+                "description": "Docs link."
+              },
+              "baseUrl": {
+                "type": "string",
+                "description": "Base URL."
+              },
+              "schemaUrl": {
+                "type": "string",
+                "description": "OpenAPI or GraphQL schema link."
+              },
+              "style": {
+                "type": "string",
+                "enum": [
+                  "rest",
+                  "graphql",
+                  "grpc",
+                  "websocket"
+                ]
+              },
+              "auth": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "apiKey",
+                    "bearer",
+                    "basic",
+                    "oauth2"
+                  ]
+                }
+              },
+              "sdks": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "language",
+                    "url"
+                  ],
+                  "properties": {
+                    "language": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "rateLimit": {
+                "type": "string",
+                "description": "Rate limit in words."
+              },
+              "sandbox": {
+                "type": "boolean"
+              },
+              "freeTier": {
+                "type": "boolean"
+              },
+              "webhooks": {
+                "type": "boolean"
+              },
+              "statusUrl": {
+                "type": "string",
+                "description": "Status page link."
+              }
+            }
+          }
+        }
+      },
+      "Webhook": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "product.submitted",
+                "product.approved",
+                "product.rejected",
+                "product.launched",
+                "product.updated",
+                "review.created",
+                "comment.created",
+                "vote.milestone",
+                "badge.verified",
+                "badge.lapsed",
+                "payment.received"
+              ]
+            }
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "failures": {
+            "type": "integer",
+            "description": "Failed tries in a row. At 20 the webhook is turned off."
+          },
+          "disabled_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "When it was turned off.",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "When it was made.",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "secret": {
+            "type": "string",
+            "description": "The signing secret. Present only in the answer to creating the webhook or rotating its secret."
+          }
+        }
+      },
+      "WebhookInput": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "A public https address. Redirects are not followed.",
+            "format": "uri"
+          },
+          "events": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": [
+                "product.submitted",
+                "product.approved",
+                "product.rejected",
+                "product.launched",
+                "product.updated",
+                "review.created",
+                "comment.created",
+                "vote.milestone",
+                "badge.verified",
+                "badge.lapsed",
+                "payment.received"
+              ]
+            }
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "PATCH only. true turns a webhook back on and clears its failure count."
+          },
+          "rotate_secret": {
+            "type": "boolean",
+            "description": "PATCH only. true makes a new secret and returns it once."
+          }
+        }
+      },
+      "Delivery": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The event id, also sent in the Saasrectory-Event-Id header."
+          },
+          "type": {
+            "type": "string"
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "delivered_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "When an attempt got a 2xx.",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_attempt_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "When it is tried next; null once delivered or given up on.",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "When the event happened.",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "WebhookEvent": {
+        "type": "object",
+        "description": "The body POSTed to a webhook.",
+        "required": [
+          "id",
+          "type",
+          "created",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "product.submitted",
+              "product.approved",
+              "product.rejected",
+              "product.launched",
+              "product.updated",
+              "review.created",
+              "comment.created",
+              "vote.milestone",
+              "badge.verified",
+              "badge.lapsed",
+              "payment.received",
+              "ping"
+            ]
+          },
+          "created": {
+            "type": "integer",
+            "description": "Unix seconds."
+          },
+          "data": {
+            "type": "object",
+            "description": "product { slug, name, status, url } plus what the event adds: outcome, launch_at, reason, review, comment, votes and milestone, or plan and amount_cents."
+          }
+        }
+      },
+      "Vote": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "voted": {
+            "type": "boolean"
+          },
+          "votes": {
+            "type": "integer"
+          }
+        }
+      },
+      "Member": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "profile_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "xp": {
+            "type": "integer"
+          },
+          "level": {
+            "type": "integer"
+          },
+          "level_name": {
+            "type": "string"
+          },
+          "upvotes": {
+            "type": "integer"
+          },
+          "reviews": {
+            "type": "integer"
+          },
+          "comments": {
+            "type": "integer"
+          },
+          "submissions": {
+            "type": "integer"
+          },
+          "podiums": {
+            "type": "integer"
+          },
+          "streak": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

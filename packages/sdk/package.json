@@ -1,0 +1,23 @@
+{
+  "name": "@saasrectory/sdk",
+  "version": "0.1.0",
+  "description": "Typed client for the Saasrectory API, with webhook verification",
+  "license": "MIT",
+  "homepage": "https://saasrectory.com/developers",
+  "keywords": ["saasrectory", "sdk", "api", "webhooks"],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "engines": { "node": ">=20" },
+  "publishConfig": { "access": "public" },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test .test/test/*.test.js",
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build"
+  }
+}
