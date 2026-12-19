@@ -7,7 +7,7 @@ export type Platform =
   | 'Slack app' | 'Teams app' | 'Discord bot' | 'Figma plugin' | 'WordPress plugin' | 'Shopify app' | 'Apple Watch' | 'Vision Pro' | 'API' | 'SDK' | 'MCP server' | 'Self-hosted';
 export type TeamSize = '' | 'Just me' | '2 to 10' | '11 to 50' | '51 to 200' | '201 to 500' | '501 to 1,000' | 'Over 1,000';
 export type LinkKind = 'docs' | 'changelog' | 'blog' | 'pricing' | 'help' | 'status' | 'roadmap' | 'affiliate' | 'x' | 'linkedin' | 'github' | 'discord' | 'youtube' | 'instagram' | 'tiktok' | 'facebook' | 'threads' | 'bluesky' | 'reddit' | 'telegram' | 'producthunt' | 'mastodon';
-export type BadgeType = 'featured' | 'upvotes' | 'rating' | 'toprated' | 'day' | 'winner' | 'month' | 'year' | 'category' | 'soon' | 'promoted' | 'verified';
+export type BadgeType = 'featured' | 'upvotes' | 'rating' | 'toprated' | 'day' | 'winner' | 'month' | 'year' | 'category' | 'soon' | 'promoted' | 'verified' | 'uptime';
 export type AddOn = 'mcp' | 'cli' | 'api';
 export type Sort = 'trending' | 'new' | 'votes' | 'rating';
 export type Scope = 'read' | 'write';

@@ -118,7 +118,7 @@ saasrectory badge acme --list                             # the kinds this produ
 | Option | Values |
 | --- | --- |
 | `--format` | `html` (default), `markdown`, `js`, `jsx`, `url` |
-| `--kind` | `featured` (default), `upvotes`, `rating`, `toprated`, `day`, `winner`, `month`, `year`, `category`, `soon`, `promoted`, `verified` |
+| `--kind` | `featured` (default), `upvotes`, `rating`, `toprated`, `day`, `winner`, `month`, `year`, `category`, `soon`, `promoted`, `verified`, `uptime` |
 | `--dark` | the badge for dark pages |
 
 The snippets are the ones the site's badge builder gives. Printing one needs no key and no network; only `--list` asks the API. Every listing has `featured`, `upvotes` and `rating`. The rest are earned, and an unearned kind draws the plain listing badge.

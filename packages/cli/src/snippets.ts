@@ -19,6 +19,7 @@ export const BADGES: Record<BadgeType, { name: string; alt: string; w: number }>
   soon: { name: 'Launching soon', alt: 'Launching soon on Saasrectory', w: 244 },
   promoted: { name: 'Featured launch', alt: 'Featured launch on Saasrectory', w: 200 },
   verified: { name: 'Verified listing', alt: 'Verified listing on Saasrectory', w: 244 },
+  uptime: { name: 'Uptime', alt: 'Our uptime, checked by Saasrectory', w: 256 },
 };
 export const BADGE_KINDS = Object.keys(BADGES) as BadgeType[];
 export const BADGE_FORMATS = ['html', 'markdown', 'js', 'jsx', 'url'] as const;
