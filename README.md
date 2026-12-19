@@ -6,7 +6,7 @@ Open-source tools for the [Saasrectory](https://saasrectory.com) API. Docs: <htt
 | --- | --- | --- | --- |
 | `@saasrectory/sdk` | [`packages/sdk`](packages/sdk) | Typed JavaScript and TypeScript client, with webhook verification | Built, not yet on npm |
 | `saasrectory` | `packages/cli` | Command-line tool for the same API | Planned |
-| `@saasrectory/mcp` | `packages/mcp` | Local MCP server, for clients that cannot use the remote one at `https://saasrectory.com/api/mcp` | Planned |
+| `@saasrectory/mcp` | [`packages/mcp`](packages/mcp) | Local MCP server, for clients that cannot use the remote one at `https://saasrectory.com/api/mcp` | Built, not yet on npm |
 
 The package names are not final and none is published yet. Until they are, build from this repository.
 

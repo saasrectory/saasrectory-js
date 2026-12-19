@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.saasrectory/mcp",
+  "title": "Saasrectory",
+  "description": "Search, compare and find alternatives in the Saasrectory SaaS directory, and manage your listing.",
+  "version": "0.1.0",
+  "websiteUrl": "https://saasrectory.com/mcp",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@saasrectory/mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "SAASRECTORY_API_KEY",
+          "description": "Optional. A key from https://saasrectory.com/me/api. Turns on the tools that list and change your own listings.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://saasrectory.com/api/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional. \"Bearer \" followed by a key from https://saasrectory.com/me/api, for the tools that change something.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

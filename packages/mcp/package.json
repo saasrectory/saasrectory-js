@@ -1,0 +1,32 @@
+{
+  "name": "@saasrectory/mcp",
+  "version": "0.1.0",
+  "description": "Local MCP server for the Saasrectory directory of SaaS products: search, compare, find alternatives, and manage your own listing",
+  "license": "MIT",
+  "homepage": "https://saasrectory.com/mcp",
+  "mcpName": "com.saasrectory/mcp",
+  "keywords": ["saasrectory", "mcp", "mcp-server", "modelcontextprotocol", "saas", "directory"],
+  "type": "module",
+  "bin": { "saasrectory-mcp": "dist/bin.js" },
+  "exports": {
+    ".": { "types": "./dist/server.d.ts", "import": "./dist/server.js" }
+  },
+  "types": "./dist/server.d.ts",
+  "files": ["dist", "server.json"],
+  "engines": { "node": ">=20" },
+  "publishConfig": { "access": "public" },
+  "scripts": {
+    "sdk": "tsc -p ../sdk/tsconfig.json",
+    "typecheck": "npm run sdk && tsc -p tsconfig.test.json --noEmit",
+    "test": "npm run sdk && tsc -p tsconfig.test.json && node --test .test/test/*.test.js",
+    "build": "npm run sdk && tsc -p tsconfig.json",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@saasrectory/sdk": "^0.1.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0"
+  }
+}
