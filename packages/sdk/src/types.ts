@@ -71,7 +71,7 @@ export interface Product {
   name: string; tagline: string; description: string; url: string; category: Category; niche: string; pricing: Pricing; price_from: string;
   tags: string[]; platforms: Platform[]; integrations: string[]; stack: string[]; video: string;
   links: Partial<Record<LinkKind, string>>; competitors: string[]; pitch: Pitch; company: Company;
-  logo_url: string | null; screenshots: string[]; faq: Faq[]; connect: Connect;
+  logo_url: string | null; screenshots: string[]; /** The long introduction, in Markdown. */ intro: string; faq: Faq[]; connect: Connect;
   /** On one product and in the hub lists only: uptime and response time of its MCP server and API, checked every 5 minutes. */
   uptime?: { mcp: EndpointUptime | null; api: EndpointUptime | null };
   deal: { text: string; code: string } | null;

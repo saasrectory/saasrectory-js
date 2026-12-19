@@ -1004,6 +1004,123 @@
         }
       }
     },
+    "/products/{slug}/intro": {
+      "parameters": [
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "description": "The listing's slug.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "put": {
+        "operationId": "setIntro",
+        "tags": [
+          "Listings"
+        ],
+        "summary": "Replace your listing's long introduction",
+        "description": "Markdown, up to 8,000 characters. An empty string removes it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "intro"
+                ],
+                "properties": {
+                  "intro": {
+                    "type": "string",
+                    "maxLength": 8000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "intro": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the write scope, or the listing is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such thing, or not visible to you.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The site's own rules refused it. The message says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. See Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/products/{slug}/faq": {
       "parameters": [
         {
@@ -3094,6 +3211,10 @@
             },
             "description": "Screenshot images."
           },
+          "intro": {
+            "type": "string",
+            "description": "The long introduction, in Markdown (headings, lists, bold, italic, links, quotes, code). Empty when there is none."
+          },
           "faq": {
             "type": "array",
             "maxItems": 10,
@@ -3710,6 +3831,10 @@
               "type": "string"
             },
             "description": "Screenshot images."
+          },
+          "intro": {
+            "type": "string",
+            "description": "The long introduction, in Markdown (headings, lists, bold, italic, links, quotes, code). Empty when there is none."
           },
           "faq": {
             "type": "array",
