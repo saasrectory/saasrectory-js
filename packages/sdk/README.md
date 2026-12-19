@@ -120,7 +120,7 @@ for await (const delivery of client.webhooks.iterateDeliveries(hook.id)) console
 await client.webhooks.delete(hook.id);
 ```
 
-Events: `product.submitted`, `product.approved`, `product.rejected`, `product.launched`, `product.updated`, `review.created`, `comment.created`, `vote.milestone`, `badge.verified`, `badge.lapsed`, `payment.received`, and `ping` from the test call.
+Events: `product.submitted`, `product.approved`, `product.rejected`, `product.launched`, `product.updated`, `review.created`, `comment.created`, `vote.milestone`, `badge.verified`, `badge.lapsed`, `payment.received`, `endpoint.down`, `endpoint.recovered`, and `ping` from the test call.
 
 ### Verifying a delivery
 

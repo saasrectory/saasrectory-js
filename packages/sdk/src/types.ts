@@ -13,7 +13,7 @@ export type Sort = 'trending' | 'new' | 'votes' | 'rating';
 export type Scope = 'read' | 'write';
 export type WebhookEventType =
   | 'product.submitted' | 'product.approved' | 'product.rejected' | 'product.launched' | 'product.updated' | 'review.created'
-  | 'comment.created' | 'vote.milestone' | 'badge.verified' | 'badge.lapsed' | 'payment.received';
+  | 'comment.created' | 'vote.milestone' | 'badge.verified' | 'badge.lapsed' | 'payment.received' | 'endpoint.down' | 'endpoint.recovered';
 export type ErrorCode =
   | 'invalid_json' | 'invalid_parameter' | 'invalid_cursor' | 'invalid_key' | 'key_required' | 'scope_required' | 'forbidden' | 'not_found' | 'method_not_allowed'
   | 'conflict' | 'idempotency_in_progress' | 'idempotency_key_reused' | 'too_large' | 'refused' | 'rate_limited' | 'internal';
@@ -65,12 +65,15 @@ export interface ProductInput {
 export type ProductCreate = ProductInput & Required<Pick<ProductInput, 'name' | 'tagline' | 'url' | 'category' | 'pricing'>>;
 
 /** A live listing as anyone may see it. */
+export interface EndpointUptime { up: boolean; uptime_24h: number | null; uptime_7d: number | null; uptime_30d: number | null; response_ms_p50: number | null; response_ms_p95: number | null; checks_30d: number; last_checked_at: string }
 export interface Product {
   slug: string; listing_url: string; maker: string;
   name: string; tagline: string; description: string; url: string; category: Category; niche: string; pricing: Pricing; price_from: string;
   tags: string[]; platforms: Platform[]; integrations: string[]; stack: string[]; video: string;
   links: Partial<Record<LinkKind, string>>; competitors: string[]; pitch: Pitch; company: Company;
   logo_url: string | null; screenshots: string[]; faq: Faq[]; connect: Connect;
+  /** On one product and in the hub lists only: uptime and response time of its MCP server and API, checked every 5 minutes. */
+  uptime?: { mcp: EndpointUptime | null; api: EndpointUptime | null };
   deal: { text: string; code: string } | null;
   featured: boolean; votes: number; review_count: number;
   /** Average of 1 to 5, or 0 with no reviews. */

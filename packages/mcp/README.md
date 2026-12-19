@@ -242,3 +242,7 @@ node packages/mcp/dist/bin.js   # waits for a client on stdin; Ctrl+C to stop
 ## License
 
 [MIT](LICENSE)
+
+## Pointing at another server
+
+Set `SAASRECTORY_API_URL` to use a different API address, such as a local copy of the site (`http://localhost:3000/api/v1`). Leave it unset for saasrectory.com.

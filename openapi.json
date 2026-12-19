@@ -3057,6 +3057,24 @@
               }
             }
           },
+          "uptime": {
+            "type": "object",
+            "description": "On one listing and in the hub lists only. Uptime and response time of the listing's MCP server and API, checked every 5 minutes from one server. Each is null until it has been checked.",
+            "properties": {
+              "mcp": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "api": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            }
+          },
           "logo_url": {
             "anyOf": [
               {
@@ -3653,6 +3671,24 @@
               "address": {
                 "type": "string",
                 "description": "Street address. Only the maker reads it back."
+              }
+            }
+          },
+          "uptime": {
+            "type": "object",
+            "description": "On one listing and in the hub lists only. Uptime and response time of the listing's MCP server and API, checked every 5 minutes from one server. Each is null until it has been checked.",
+            "properties": {
+              "mcp": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "api": {
+                "type": [
+                  "object",
+                  "null"
+                ]
               }
             }
           },
@@ -4733,7 +4769,9 @@
                 "vote.milestone",
                 "badge.verified",
                 "badge.lapsed",
-                "payment.received"
+                "payment.received",
+                "endpoint.down",
+                "endpoint.recovered"
               ]
             }
           },
@@ -4798,7 +4836,9 @@
                 "vote.milestone",
                 "badge.verified",
                 "badge.lapsed",
-                "payment.received"
+                "payment.received",
+                "endpoint.down",
+                "endpoint.recovered"
               ]
             }
           },
@@ -4910,6 +4950,8 @@
               "badge.verified",
               "badge.lapsed",
               "payment.received",
+              "endpoint.down",
+              "endpoint.recovered",
               "ping"
             ]
           },

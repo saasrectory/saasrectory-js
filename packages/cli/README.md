@@ -136,7 +136,7 @@ saasrectory webhooks remove 3
 
 `webhooks add` prints the signing secret once. Store it then; verify deliveries with `verifyWebhook` from `@saasrectory/sdk`.
 
-Event types: `product.submitted`, `product.approved`, `product.rejected`, `product.launched`, `product.updated`, `review.created`, `comment.created`, `vote.milestone`, `badge.verified`, `badge.lapsed`, `payment.received`.
+Event types: `product.submitted`, `product.approved`, `product.rejected`, `product.launched`, `product.updated`, `review.created`, `comment.created`, `vote.milestone`, `badge.verified`, `badge.lapsed`, `payment.received`, `endpoint.down`, `endpoint.recovered`.
 
 ### The API description
 
@@ -199,3 +199,7 @@ Reviews, the member leaderboard, editing a webhook after it is made, fetching ev
 ## License
 
 [MIT](LICENSE)
+
+## Pointing at another server
+
+Set `SAASRECTORY_API_URL` to use a different API address, such as a local copy of the site (`http://localhost:3000/api/v1`). Leave it unset for saasrectory.com.

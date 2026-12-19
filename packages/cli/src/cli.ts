@@ -57,7 +57,7 @@ const OPTIONS = {
   kind: { help: `One of: ${BADGE_KINDS.join(', ')}. Default featured` },
   dark: { help: 'The badge for dark pages', flag: true },
   list: { help: 'List the kinds the product has earned instead', flag: true },
-  events: { help: 'Comma-separated: product.submitted, product.approved, product.rejected, product.launched, product.updated, review.created, comment.created, vote.milestone, badge.verified, badge.lapsed, payment.received' },
+  events: { help: 'Comma-separated: product.submitted, product.approved, product.rejected, product.launched, product.updated, review.created, comment.created, vote.milestone, badge.verified, badge.lapsed, payment.received, endpoint.down, endpoint.recovered' },
   client: { help: `One of: ${Object.keys(MCP_CLIENTS).join(', ')}. Default all` },
   'with-token': { help: 'Read the key from standard input instead of asking', flag: true },
 } satisfies Record<string, { help: string; flag?: true }>;
@@ -163,7 +163,7 @@ export const COMMANDS: Record<string, Command> = {
       if (!c.opts['with-token'] && !c.io.stdinIsTTY) throw usage('There is no terminal to ask on. Pipe the key in with "saasrectory login --with-token", or set SAASRECTORY_API_KEY');
       const key = (c.opts['with-token'] ? c.io.readStdin() : await c.io.askSecret(`API key (from ${SITE}/me/api): `)).trim();
       if (!key) throw usage('No key was given');
-      const me = await new Saasrectory({ apiKey: key, fetch: c.io.fetch }).me.get(), file = saveKey(c.io.env, key);
+      const me = await new Saasrectory({ apiKey: key, fetch: c.io.fetch, baseUrl: c.io.env.SAASRECTORY_API_URL }).me.get(), file = saveKey(c.io.env, key);
       return { json: { handle: me.handle, scopes: me.scopes, config_file: file }, text: `Signed in as @${me.handle} (${me.scopes.join(', ')}). The key is stored in ${file}` };
     },
   },
@@ -418,7 +418,7 @@ export async function run(argv: string[], over: Partial<Io> = {}): Promise<numbe
     if (positionals.length < min || positionals.length > max) throw usage(`Usage: saasrectory ${cmd.usage}`);
     const key = loadKey(io.env);
     if (cmd.auth && !key) throw new Fail(EXIT.auth, 'key_required', `This needs an API key. Run "saasrectory login" or set SAASRECTORY_API_KEY. Make a key at ${SITE}/me/api`);
-    const result = await cmd.run({ args: positionals, opts: values, io, api: new Saasrectory({ apiKey: key?.key, fetch: io.fetch }), color: io.stdoutIsTTY && !io.env.NO_COLOR });
+    const result = await cmd.run({ args: positionals, opts: values, io, api: new Saasrectory({ apiKey: key?.key, fetch: io.fetch, baseUrl: io.env.SAASRECTORY_API_URL }), color: io.stdoutIsTTY && !io.env.NO_COLOR });
     io.out(values.json ? JSON.stringify(result.json, null, 2) : result.text);
     return result.exit ?? EXIT.ok;
   } catch (e) {

@@ -6,7 +6,7 @@ import type {
 export interface ClientOptions {
   /** A key from https://saasrectory.com/me/api, starting with sr_live_. Public reads work without one. */
   apiKey?: string | undefined;
-  baseUrl?: string;
+  baseUrl?: string | undefined;
   /** Defaults to the runtime's own fetch. */
   fetch?: typeof fetch;
   /** How many times a failed idempotent call is tried again. Default 2. */
